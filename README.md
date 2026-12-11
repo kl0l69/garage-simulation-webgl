@@ -1,71 +1,71 @@
-# 🚗 Smart Garage: a car park simulation in WebGL
+# 🚗 سمارت جاراج — محاكاة جراج سيارات بـ WebGL
 
-Computer Graphics final project. A small parking garage where cars come in from the street, wait at the barrier, park in a free bay, and later back out and leave through the exit.
+مشروع مادة الكمبيوتر جرافيكس. جراج صغير العربيات بتدخل فيه من الشارع، تستنى عند البوابة، تركن في أول مكان فاضي، وبعد شوية ترجع بالورا وتطلع من بوابة الخروج.
 
-Everything is drawn with raw WebGL 2. There is no three.js, no build step and no dependencies, the whole thing is plain JavaScript modules and GLSL.
+كله متعمول بـ WebGL 2 من الأول، من غير three.js ومن غير أي مكتبة ولا خطوة build. المشروع كله ملفات JavaScript عادية و GLSL.
 
-![Cars driving into the garage](screenshots/demo-enter.gif)
+![عربيات بتدخل الجراج](screenshots/demo-enter.gif)
 
-## 📋 What the simulation does
+## 📋 المشروع بيعمل ايه
 
-- Cars arrive from the street in single file and stop in front of the entry barrier.
-- The barrier lifts, the car drives in and turns into the nearest free bay.
-- After a while the car reverses out of the bay, drives along the aisle and leaves through the exit barrier.
-- Only one car moves inside the garage at a time, so the aisle is never blocked and cars never drive through each other.
-- The panel in the corner counts free bays, cars inside, cars parked, cars waiting, and how many have left.
-- 12 bays, each one numbered and painted on the floor.
+- العربيات بتيجي من الشارع ورا بعض، وكل عربية تقف قدام بوابة الدخول.
+- البوابة تفتح، العربية تدخل وتلف على أول مكان فاضي وتركن فيه.
+- بعد شوية العربية تخرج بالورا من مكانها، تمشي في الممر وتطلع من بوابة الخروج.
+- عربية واحدة بس بتتحرك جوه الجراج في نفس الوقت، فالممر عمره ما يتزحم والعربيات عمرها ما تخش في بعض.
+- البانل اللي فوق بيعد الأماكن الفاضية، والعربيات اللي جوه، واللي واقفة مستنية، وعدد اللي خرجوا.
+- 12 مكان، كل واحد مرقّم ومرسوم على الأرض.
 
-![A car backing out of its bay and leaving](screenshots/demo-exit.gif)
+![عربية بتخرج من مكانها وتطلع من الجراج](screenshots/demo-exit.gif)
 
-## 🕹️ Controls
+## 🕹️ التحكم
 
-| Action | What it does |
+| الحركة | بتعمل ايه |
 | --- | --- |
-| Drag with the mouse | Orbit the camera around the garage |
-| Scroll | Zoom in and out |
-| Overview / Entrance / Aisle / Top | Jump to a preset camera |
-| Pause | Stop and resume the simulation |
-| 1× speed | Cycle between 1×, 2× and 4× |
-| Send a car | Spawn a car right away instead of waiting |
-| Auto orbit | Circle the garage slowly |
-| Shadows | Turn the shadow pass on and off |
+| سحب بالماوس | تلف الكاميرا حوالين الجراج |
+| عجلة الماوس | تقرّب وتبعّد |
+| Overview / Entrance / Aisle / Top | تنقلك لكاميرا جاهزة |
+| Pause | توقف المشروع وتكمّله تاني |
+| 1× speed | تغيّر السرعة بين 1× و 2× و 4× |
+| Send a car | تدخّل عربية على طول من غير ما تستنى |
+| Auto orbit | تلف حوالين الجراج لوحدها بالراحة |
+| Shadows | تشغّل وتطفي الظل |
 
-## 🚀 Running it
+## 🚀 ازاي تشغله
 
-The project uses ES modules, so it has to be served over http. Opening `index.html` straight from the file system will not work, Chrome blocks module loading from `file://`.
+المشروع بيستخدم ES modules، ف لازم يتفتح من خلال سيرفر مش بالدبل كليك على `index.html`. كروم بيمنع تحميل الموديولات من `file://`.
 
 ```bash
 cd garage-simulation-webgl
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. If you have Node installed, `npx serve` in the same folder does the same job.
+بعد كده افتح <http://localhost:8000>. ولو عندك Node، `npx serve` في نفس الفولدر بيعمل نفس الحاجة.
 
-You need a browser with WebGL 2 (Chrome, Edge, Firefox, or Safari 15 and newer). Nothing to install, nothing to compile.
+محتاج براوزر فيه WebGL 2 (كروم، إيدج، فايرفوكس، أو سفاري 15 وأحدث). مفيش حاجة تتعمل install ومفيش حاجة تتكومبايل.
 
-## 🖼️ Screenshots
+## 🖼️ صور من المشروع
 
 | | |
 | --- | --- |
-| ![Overview](screenshots/overview.png) | ![Entrance](screenshots/entrance.png) |
-| Overview of the whole garage | Looking in through the entry barrier |
-| ![Aisle](screenshots/aisle.png) | ![Top](screenshots/top.png) |
-| Inside the aisle | Top view with the bay numbers |
+| ![نظرة عامة](screenshots/overview.png) | ![المدخل](screenshots/entrance.png) |
+| نظرة عامة على الجراج كله | من بره البوابة |
+| ![الممر](screenshots/aisle.png) | ![من فوق](screenshots/top.png) |
+| جوه الممر | من فوق والأرقام باينة |
 
-## 🧱 How the renderer works
+## 🧱 الريندر شغال ازاي
 
-Every frame is drawn in four passes.
+كل فريم بيتقسم 4 مراحل.
 
-1. **Shadow pass.** The scene is drawn from the sun's point of view into a 2048 × 2048 depth texture.
-2. **Sky.** A single triangle that covers the screen, coloured with a vertical gradient and a warm band near the horizon.
-3. **Lit pass.** Ground, floor, walls, barriers and cars, with the shadow map, the sun and the ambient term.
-4. **Unlit pass.** Painted markings, lamp heads, headlights, the sign and the bay numbers. These are drawn without lighting so they stay readable, and the numbers are blended on top with a polygon offset so they never flicker against the floor.
+1. **مرحلة الظل.** المشهد بيترسم من ناحية الشمس في depth texture مقاسها 2048 × 2048.
+2. **السماء.** مثلث واحد بيغطي الشاشة، فيه تدرّج لون من فوق لتحت وشريط دافي عند الأفق.
+3. **المرحلة المضوّية.** الأرض، أرضية الجراج، الحيطة، البوابات والعربيات، ومعاهم الظل والشمس والإضاءة المحيطة.
+4. **مرحلة من غير إضاءة.** الخطوط اللي على الأرض، اللمبات، كشافات العربيات، اللافتة، وأرقام الأماكن. الحاجات دي بتترسم من غير إضاءة عشان تفضل واضحة، والأرقام بتترسم ببلند وآخر حاجة مع polygon offset عشان ما ترفّش على الأرض.
 
-The three shader programs live in `js/shaders.js` so the passes can be compared side by side.
+الـ 3 برامج بتاعة الـ shader كلها في `js/shaders.js` عشان تقدر تقارن المراحل مع بعض.
 
-### 💡 Lighting
+### 💡 الإضاءة
 
-One directional light and a cheap ambient term, Blinn-Phong for the highlight.
+شمس واحدة (directional light) وإضاءة محيطة رخيصة، واللمعة بـ Blinn-Phong.
 
 ```glsl
 vec3 ambient = mix(uGroundColor, uSkyColor, 0.5 + 0.5 * N.y);
@@ -73,98 +73,98 @@ vec3 color   = base * (ambient + uSunColor * nDotL * shadow);
 color       += uSunColor * specular * shadow;
 ```
 
-The ambient is hemispherical: surfaces facing up pick up the sky colour, surfaces facing down pick up the bounce colour off the ground. It costs two lines and stops the underside of the cars from going flat black. On top of that there is distance fog that fades the far ground into the sky colour, so the edge of the ground plane is not visible.
+الإضاءة المحيطة معمولة بطريقة نص دايرية: الأسطح اللي بتبص لفوق بتاخد لون السما، واللي بتبص لتحت بتاخد لون الانعكاس من الأرض. سطرين كود وخلّوا بطن العربيات ما تبقاش سودا خالص. وفوقهم فيه ضباب بالمسافة بيدوّب الأرض البعيدة في لون السما، عشان حرف الأرض ما يبانش.
 
-### 🌑 Shadows
+### 🌑 الظل
 
-The sun uses an orthographic projection because sunlight is parallel. Three things keep the shadow map clean:
+الشمس شغالة بـ orthographic projection لأن ضوء الشمس أشعة متوازية. تلات حاجات بيخلّوا الـ shadow map نضيف:
 
-- **Front faces are culled during the shadow pass**, so the depth that gets stored belongs to the back of each solid. A wall can then never shadow itself.
-- **Vertices are pushed along their normal** before projecting, which fixes the acne on surfaces that are almost parallel to the light.
-- **A slope scaled bias** in the lookup, plus a 3 × 3 percentage closer filter, which softens the edge instead of leaving hard jagged pixels.
+- **بيتشيل الوشوش الأمامية وانت بترسم الظل**، فالعمق اللي بيتخزن بيبقى بتاع الضهر بتاع كل جسم. كده الحيطة مستحيل تعمل ظل على نفسها.
+- **بيدفع كل رأس (vertex) شوية في اتجاه الـ normal** قبل ما يعمله project، وده بيحل الـ acne على الأسطح اللي بتبقى شبه موازية للضوء.
+- **bias متغيّر مع الميل** وقت القراءة، مع فلتر 3 × 3 percentage closer، فالحد بيبقى ناعم مش مسنّن.
 
-### 📦 Geometry
+### 📦 الجيومتري
 
-`js/builder.js` collects boxes, cylinders, flat quads and polygons into one big vertex buffer instead of drawing each object separately. Every vertex carries its own colour, so a whole material (the walls, all the painted lines, all the bay numbers) is a single draw call and the scene has no per object materials at all.
+`js/builder.js` بيلم كل الصناديق والاسطوانات والمستطيلات والبوليجون في vertex buffer واحد بدل ما يرسم كل حاجة لوحدها. وكل رأس شايل لونه، فالمادة الواحدة (الحيطة كلها، أو كل الخطوط اللي على الأرض، أو كل أرقام الأماكن) بتطلع draw call واحد، والمشهد ملوش materials لكل جسم.
 
-The whole garage shell is one mesh. The 12 bay numbers are another, sampled from one small atlas texture. Each car is two meshes (body and lights) plus the shared wheel mesh drawn four times with its own rotation.
+قشرة الجراج كلها mesh واحد. الـ 12 رقم mesh تاني، بيتاخدوا من atlas صغيرة. وكل عربية mesh للجسم وmesh للأنوار، ومعاهم نفس mesh العجلة بيت رسم 4 مرات بزاوية لف مختلفة.
 
-### 🎨 Textures
+### 🎨 التكستشر
 
-There are no image files in the project. Asphalt, concrete and the number atlas are all painted onto a 2D canvas at start up and uploaded as textures, with mipmaps and repeat wrapping. The uv coordinates on the boxes are in metres, so the asphalt tiles at a constant scale no matter how big the surface is.
+مفيش ولا صورة في المشروع. الأسفلت والخرسانة ولوحة الأرقام كلهم بيتعملوا على canvas 2D أول ما الصفحة تفتح وبيترفعوا textures، مع mipmaps و repeat. والـ uv على الصناديق بالمتر، فالأسفلت بيتكرر بنفس المقاس مهما كانت مساحة السطح.
 
-### 🚙 The cars
+### 🚙 العربيات
 
-Each car is about twenty boxes and two cylinders: lower body, cabin, roof, windscreen, rear window, side windows, bonnet, boot, bumpers, grille, mirrors, number plate, exhaust. The wheels are one shared mesh with a tyre, a rim and five spokes, drawn four times per car with its own spin angle, so you can see them turning when the car moves.
+كل عربية حوالي عشرين صندوق واسطوانتين: جسم تحتاني، كابينة، سقف، زجاج أمامي وخلفي، إزاز الجناب، كبوت، شنطة، اكصدامات، شبكة، مرايات، لوحة أرقام، وشكمان. العجلة mesh واحد فيه الكاوتش والجنط و5 أذرع، وبيترسم 4 مرات لكل عربية بزاوية لف مختلفة، عشان تشوف العجل بيلف وانت ماشي.
 
-The lights are a separate unlit mesh. They are drawn without lighting so they stay bright even in shadow, which is what makes them read as lamps instead of painted plastic.
+الأنوار mesh لوحدها من غير إضاءة. بتترسم من غير إضاءة عشان تفضل منوّرة حتى في الظل، وده اللي بيخليها تبان لمبات مش بلاستيك مدهون.
 
-### 🛣️ Routes
+### 🛣️ المسارات
 
-Cars do not follow free curves. A route is a list of straight lines and circular arcs, and the car is positioned by distance along the route. That gives an exact length, so a car can hold a constant speed and stop exactly where the bay starts, and the heading comes from the tangent of the current piece.
+العربيات ما بتمشيش على منحنيات حرة. المسار عبارة عن خطوط مستقيمة وأقواس دواير، والعربية بتتحط بحسب المسافة اللي قطعتها على المسار. كده الطول معروف بالظبط، فالعربية تمشي بسرعة ثابتة وتقف بالظبط عند أول المكان، والاتجاه بيطلع من مماس الجزء اللي هي فيه.
 
-Parking is one quarter circle with a 3.5 m radius, which lines the car up perfectly with the painted lines every time:
+الركنة عبارة عن ربع دايرة نصف قطرها 3.5 متر، ودي بتظبّط العربية على الخطوط المرسومة كل مرة:
 
 ```js
-path.line([LAYOUT.spawnX, 0], [bay.turnX, 0]);       // street and aisle
-path.arc([bay.turnX, bay.bayZ], 3.5, ...);           // swing into the bay
-path.line([bay.x, bay.bayZ], [bay.x, bay.parkedZ]);  // the last couple of metres
+path.line([LAYOUT.spawnX, 0], [bay.turnX, 0]);       // الشارع والممر
+path.arc([bay.turnX, bay.bayZ], 3.5, ...);           // اللفة على المكان
+path.line([bay.x, bay.bayZ], [bay.x, bay.parkedZ]);  // آخر مترين
 ```
 
-Leaving uses the same route backwards. That is why the car backs out nose first toward the wall and ends up in the aisle already pointing the right way, exactly like a real car leaving a perpendicular bay.
+الخروج بيستخدم نفس المسار بالعكس. عشان كده العربية بتخرج بالورا ووشها ناحية الحيطة، وتوصل الممر وهي متجهة صح، بالظبط زي عربية حقيقية بتطلع من مكان عمودي.
 
-### 🚦 Traffic rules
+### 🚦 قواعد المرور
 
-Each car is a small state machine: `approach → waitEntry → driveIn → parked → reverse → toExit → done`.
+كل عربية state machine صغيرة: `approach → waitEntry → driveIn → parked → reverse → toExit → done`.
 
-Two rules keep them apart:
+قاعدتين بيمنعوا العربيات إنها تخش في بعض:
 
-- **A queue.** Cars on the street are sorted by how far along they are, and each one is not allowed to pass the car in front minus a 7 m gap.
-- **One mover.** A single car may be manoeuvring inside the garage at a time. The claim is made once per frame, before any car moves, and cars that are leaving get priority over cars waiting to come in. Doing it in a fixed order matters: without it the oldest car could be starved forever by newer ones grabbing the aisle first.
+- **طابور.** العربيات اللي في الشارع بتترتب بحسب بعدها على المسار، وكل واحدة مش مسموح لها تعدّي اللي قدامها ناقص 7 متر.
+- **واحدة بس بتتحرك.** عربية واحدة بس ممكن تكون بتناور جوه الجراج في نفس الوقت. الحجز بيتم مرة واحدة في أول الفريم قبل ما أي عربية تتحرك، والعربيات اللي بتخرج ليها الأولوية على اللي مستنية تدخل. الترتيب الثابت مهم: من غيره أقدم عربية ممكن تتعلّق للأبد لأن الجداد بياخدوا الممر قبلها.
 
-Speeds are not constant. Each car brakes for the corner, brakes again for its stopping point using `v = √(2·a·d)`, and the barrier takes about a second to lift, so a car that arrives too early waits for it.
+السرعة مش ثابتة. كل عربية بتهدّي عند اللفة، وبتفرمل تاني عند نقطة وقوفها بـ `v = √(2·a·d)`، والبوابة بتاخد حوالي ثانية تفتح، فأي عربية توصل بدري بتستنى.
 
-### 🎥 Camera
+### 🎥 الكاميرا
 
-An orbit camera with damping: the buttons set a target angle and distance, and the camera eases towards it instead of jumping. Dragging the mouse writes straight into the goal values.
+Orbit camera فيها damping: الأزرار بتحدد الزاوية والمسافة، والكاميرا بتروحلهم بالراحة بدل ما تنطّ. والسحب بالماوس بيكتب في نفس القيم على طول.
 
-### 🗂️ Files
+### 🗂️ الملفات
 
 ```
 garage-simulation-webgl/
-├── index.html            page and the interface markup
-├── css/style.css         the floating panels
+├── index.html            الصفحة وواجهة الاستخدام
+├── css/style.css         البانلات اللي فوق الشاشة
 ├── js/
-│   ├── main.js           context, render loop, the four passes
-│   ├── math.js           matrices, vectors, easing, seeded random
-│   ├── gl.js             shader compilation, buffers, shadow framebuffer
-│   ├── shaders.js        all the GLSL
-│   ├── builder.js        turns boxes and cylinders into one vertex buffer
-│   ├── textures.js       asphalt, concrete and the number atlas
-│   ├── layout.js         every measurement of the garage in one place
-│   ├── garage.js         the building, barriers, booth, lamps, markings
-│   ├── car.js            the car model and its wheels
-│   ├── path.js           routes made of lines and arcs
-│   ├── traffic.js        the car state machine and the queue
-│   ├── camera.js         orbit camera and the presets
-│   └── hud.js            the counter panel and the buttons
-└── screenshots/          the gifs and stills in this readme
+│   ├── main.js           الكونтекست، حلقة الرسم، والـ 4 مراحل
+│   ├── math.js           المصفوفات والمتجهات والـ easing والـ random
+│   ├── gl.js             تجميع الشيدرز والـ buffers والـ shadow framebuffer
+│   ├── shaders.js        كل الـ GLSL
+│   ├── builder.js        بيحوّل الصناديق والاسطوانات لـ vertex buffer واحد
+│   ├── textures.js       الأسفلت والخرسانة ولوحة الأرقام
+│   ├── layout.js         كل مقاسات الجراج في مكان واحد
+│   ├── garage.js         المبنى والبوابات والكشك واللمبات والخطوط
+│   ├── car.js            موديل العربية والعجل
+│   ├── path.js           المسارات اللي من خطوط وأقواس
+│   ├── traffic.js        الـ state machine والطابور
+│   ├── camera.js         الكاميرا والزوايا الجاهزة
+│   └── hud.js            بانل الأرقام والأزرار
+└── screenshots/          الصور والـ gifs اللي في الريد مي
 ```
 
-### 🎬 Recording the gifs
+### 🎬 تصوير الـ gifs
 
-The page accepts `?demo=1`, which stops the animation loop and exposes `garageApp.simulateTo(seconds)`. The recorder steps the simulation frame by frame and takes a screenshot each time, so the gifs always show the same run. The traffic uses a seeded random generator for the same reason. `?view=top` picks the starting camera.
+الصفحة بتقبل `?demo=1`، وده بيوقف حلقة الرسم ويطلّع `garageApp.simulateTo(seconds)`. السكريبت بيمشي المحاكاة فريم فريم وياخد صورة كل مرة، فالـ gifs دايمًا بتورّي نفس الشغل بالظبط. والمرور بيستخدم random بمفتاح ثابت لنفس السبب. و `?view=top` بتحدد كاميرا البداية.
 
-### 🧪 What I checked
+### 🧪 اللي جربته
 
-- Runs in Chrome with WebGL 2 and no console errors.
-- Steady 60 fps with 12 bays and up to 16 cars on screen.
-- The car never overlaps the barrier arm, and two cars never occupy the aisle at the same time.
-- Resizing the window keeps the aspect ratio right.
+- شغّلته على كروم بـ WebGL 2 ومفيش أي error في الكونسول.
+- 60 فريم في التانية مع 12 مكان وحتى 16 عربية على الشاشة.
+- العربية عمرها ما خبطت دراع البوابة، وعربيتين عمرهم ما بقوا في الممر في نفس الوقت.
+- لو كبّرت أو صغّرت الشباك النسبة بتفضل مظبوطة.
 
-### 🔭 If I had more time
+### 🔭 لو كان فيه وقت زيادة
 
-- A second floor with a ramp, and a camera that follows one car from the street to its bay.
-- Realistic car shapes instead of boxes, or a loaded model.
-- Pedestrians, and the barrier reacting to them.
-- Night mode with the lamp heads actually lighting the floor.
+- دور تاني برامب، وكاميرا تتبع عربية من الشارع لغاية ما تركن.
+- عربيات بشكل أحسن من الصناديق، أو موديل جاهز.
+- ناس ماشية في الجراج، والبوابة بتتحرك معاهم.
+- وضع ليلي واللمبات تنوّر الأرض فعلاً.
