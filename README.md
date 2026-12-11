@@ -2,8 +2,6 @@
 
 | البيان | القيمة |
 | --- | --- |
-| الطالب | محمد حسين (Mohammed Hussien) |
-| الرقم الجامعي | 2421007 |
 | المقرر | Computer Graphics |
 | العرض الحي | <https://kl0l69.github.io/garage-simulation-webgl/> |
 | المستودع | <https://github.com/kl0l69/garage-simulation-webgl> |
