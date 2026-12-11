@@ -8,7 +8,7 @@ import { perspective, lookAt, multiply, clamp, damp, DEG } from './math.js';
 export const VIEWS = {
   overview: { target: [-7, 1.4, 2], yaw: 2.40, pitch: 0.52, distance: 46 },
   entrance: { target: [-19, 1.2, 0], yaw: 2.93, pitch: 0.29, distance: 21 },
-  aisle: { target: [1, 0.6, -2], yaw: 1.86, pitch: 0.50, distance: 15 },
+  aisle: { target: [1, 0.7, -1], yaw: 1.86, pitch: 0.56, distance: 18 },
   top: { target: [0, 0, 0], yaw: 1.57, pitch: 1.38, distance: 46 },
   // Used by the recording script to frame the entrance and the aisle.
   cinematic: { target: [-6, 1.2, 0], yaw: 2.60, pitch: 0.38, distance: 30 },
