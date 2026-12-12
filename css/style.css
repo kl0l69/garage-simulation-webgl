@@ -252,6 +252,12 @@ body.demo .hud { display: none; }
 /* ---------- driving ---------- */
 
 #park-banner {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  max-width: 340px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -276,11 +282,11 @@ body.demo .hud { display: none; }
 
 @keyframes parkIn {
   from {
-    transform: translateY(-6px);
+    transform: translate(-50%, -8px);
     opacity: 0;
   }
   to {
-    transform: none;
+    transform: translate(-50%, 0);
     opacity: 1;
   }
 }
@@ -294,7 +300,7 @@ body.demo .hud { display: none; }
 #drive-pad {
   position: fixed;
   right: 18px;
-  bottom: 18px;
+  bottom: 64px;
   display: grid;
   grid-template-columns: repeat(3, 54px);
   grid-template-rows: repeat(2, 54px);
