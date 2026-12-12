@@ -19,6 +19,7 @@ import { buildCarBody, buildCarLights, buildWheel, CAR } from './car.js';
 import { Builder } from './builder.js';
 import { OrbitCamera, VIEWS } from './camera.js';
 import { Traffic } from './traffic.js';
+import { PlayerCar } from './drive.js';
 import { Hud } from './hud.js';
 
 // --- scene constants --------------------------------------------------------
@@ -162,6 +163,25 @@ class GarageApp {
     });
     this.traffic.prefill(6);
 
+    // The car Mohammed drives, plus its meshes. It is drawn like the
+    // simulated cars but it is not part of the traffic system.
+    this.player = new PlayerCar();
+    this.driving = false;
+    this.chaseCamera = true;
+    this.driveInput = { throttle: 0, steer: 0 };
+    this.padInput = { up: false, down: false, left: false, right: false };
+    this.keysDown = new Set();
+    this.playerMeshes = {
+      body: createMesh(gl, buildCarBody('#e2571f')),
+      lights: createMesh(gl, buildCarLights()),
+    };
+    this.player.onPark = (bay, parks) => {
+      this.hud.setParks(parks);
+      this.hud.showParked(bay, parks);
+    };
+    window.addEventListener('keydown', (event) => this.onKey(event, true));
+    window.addEventListener('keyup', (event) => this.onKey(event, false));
+
     this.camera = new OrbitCamera(this.canvas);
     const requestedView = new URLSearchParams(window.location.search).get('view');
     this.camera.setView(requestedView && VIEWS[requestedView] ? requestedView : 'overview');
@@ -186,10 +206,74 @@ class GarageApp {
         this.shadowsEnabled = !this.shadowsEnabled;
         this.hud.setShadows(this.shadowsEnabled);
       },
+      onDrive: () => this.toggleDriving(),
+      onCamera: () => this.toggleChase(),
+      onDrivePad: (direction, pressed) => {
+        this.padInput[direction] = pressed;
+        this.updateDriveInput();
+      },
     });
 
     this.resize();
     window.addEventListener('resize', () => this.resize());
+  }
+
+  // --- driving --------------------------------------------------------------
+
+  onKey(event, down) {
+    const code = event.code;
+    if (down && code === 'KeyE') {
+      this.toggleDriving();
+      event.preventDefault();
+      return;
+    }
+    if (down && code === 'KeyC' && this.driving) {
+      this.toggleChase();
+      event.preventDefault();
+      return;
+    }
+    if (!this.driving) return;
+    const drivingKeys = [
+      'KeyW', 'KeyS', 'KeyA', 'KeyD',
+      'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ];
+    if (drivingKeys.indexOf(code) === -1) return;
+    event.preventDefault();
+    if (down) this.keysDown.add(code);
+    else this.keysDown.delete(code);
+    this.updateDriveInput();
+  }
+
+  updateDriveInput() {
+    const keys = this.keysDown;
+    const forward = keys.has('KeyW') || keys.has('ArrowUp') || this.padInput.up;
+    const back = keys.has('KeyS') || keys.has('ArrowDown') || this.padInput.down;
+    const left = keys.has('KeyA') || keys.has('ArrowLeft') || this.padInput.left;
+    const right = keys.has('KeyD') || keys.has('ArrowRight') || this.padInput.right;
+    this.driveInput.throttle = (forward ? 1 : 0) - (back ? 1 : 0);
+    this.driveInput.steer = (left ? 1 : 0) - (right ? 1 : 0);
+  }
+
+  toggleDriving() {
+    this.driving = !this.driving;
+    this.keysDown.clear();
+    this.padInput = { up: false, down: false, left: false, right: false };
+    this.updateDriveInput();
+    this.hud.setDriving(this.driving);
+    if (this.driving) {
+      this.player.reset();
+      this.chaseCamera = true;
+      this.hud.setChaseCamera(true);
+    } else {
+      this.camera.setView('overview');
+    }
+  }
+
+  toggleChase() {
+    if (!this.driving) return;
+    this.chaseCamera = !this.chaseCamera;
+    this.hud.setChaseCamera(this.chaseCamera);
+    if (!this.chaseCamera) this.camera.setView('aisle');
   }
 
   resize() {
@@ -210,6 +294,19 @@ class GarageApp {
     this.fps = this.fps * 0.9 + (1 / Math.max(dt, 1e-4)) * 0.1;
 
     if (!this.paused) this.step(dt * this.timeScale);
+
+    if (this.driving) {
+      this.player.update(dt * this.timeScale, this.driveInput, this.traffic.cars);
+      if (this.chaseCamera) {
+        const car = this.player;
+        this.camera.autoOrbit = false;
+        this.camera.goalTarget = [car.x, 1.2, car.z];
+        this.camera.goalYaw = Math.atan2(-Math.cos(car.heading), -Math.sin(car.heading));
+        this.camera.goalPitch = 0.34;
+        this.camera.goalDistance = 9.5;
+      }
+    }
+
     this.camera.update(dt);
     this.render();
 
@@ -361,6 +458,10 @@ class GarageApp {
       this.drawMesh(this.carMeshes.get(car.id).body);
     }
 
+    compose(model, [this.player.x, 0, this.player.z], [0, this.player.heading, 0]);
+    gl.uniformMatrix4fv(depth.uniforms.uModel, false, model);
+    this.drawMesh(this.playerMeshes.body);
+
     for (const [gate, mesh] of [[this.gateEntry, this.gateEntryMesh], [this.gateExit, this.gateExitMesh]]) {
       gl.uniformMatrix4fv(depth.uniforms.uModel, false, this.gateModel(gate, model));
       this.drawMesh(mesh);
@@ -422,6 +523,31 @@ class GarageApp {
       }
     }
 
+    // The player's car, drawn with the same materials as the others.
+    compose(model, [this.player.x, 0, this.player.z], [0, this.player.heading, 0]);
+    normalMatrix(normal, model);
+    gl.uniformMatrix4fv(lit.uniforms.uModel, false, model);
+    gl.uniformMatrix3fv(lit.uniforms.uNormalMat, false, normal);
+    gl.uniform1f(lit.uniforms.uUseTexture, 0.0);
+    gl.uniform1f(lit.uniforms.uSpecular, 0.85);
+    gl.uniform1f(lit.uniforms.uShininess, 46);
+    this.drawMesh(this.playerMeshes.body);
+
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        translation(this.scratch.temp, sx * CAR.track, CAR.wheelRadius, sz * CAR.wheelBase);
+        multiply(wheel, model, this.scratch.temp);
+        rotationX(this.scratch.temp, this.player.wheelSpin);
+        multiply(wheel, wheel, this.scratch.temp);
+        normalMatrix(normal, wheel);
+        gl.uniformMatrix4fv(lit.uniforms.uModel, false, wheel);
+        gl.uniformMatrix3fv(lit.uniforms.uNormalMat, false, normal);
+        gl.uniform1f(lit.uniforms.uSpecular, 0.3);
+        gl.uniform1f(lit.uniforms.uShininess, 18);
+        this.drawMesh(this.meshes.wheel);
+      }
+    }
+
     gl.uniformMatrix3fv(lit.uniforms.uNormalMat, false, IDENTITY3);
     gl.uniform1f(lit.uniforms.uSpecular, 0.3);
     gl.uniform1f(lit.uniforms.uShininess, 24);
@@ -446,6 +572,10 @@ class GarageApp {
       gl.uniformMatrix4fv(unlit.uniforms.uModel, false, model);
       this.drawMesh(meshes.lights);
     }
+
+    compose(model, [this.player.x, 0, this.player.z], [0, this.player.heading, 0]);
+    gl.uniformMatrix4fv(unlit.uniforms.uModel, false, model);
+    this.drawMesh(this.playerMeshes.lights);
 
     gl.uniformMatrix4fv(unlit.uniforms.uModel, false, IDENTITY);
     gl.activeTexture(gl.TEXTURE1);

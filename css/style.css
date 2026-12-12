@@ -248,3 +248,93 @@ body.demo .hud { display: none; }
   .brand-text p { display: none; }
   .hint { display: none; }
 }
+
+/* ---------- driving ---------- */
+
+#park-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(53, 211, 164, 0.55);
+  background: rgba(6, 35, 28, 0.9);
+  color: #d7fff1;
+  font-size: 13px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  animation: parkIn 0.25s ease;
+}
+
+#park-banner[hidden] {
+  display: none;
+}
+
+#park-banner strong {
+  color: #35d3a4;
+  font-size: 14px;
+}
+
+@keyframes parkIn {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.hint-inline {
+  font-size: 10.5px;
+  color: #93a2b8;
+  letter-spacing: 0.02em;
+}
+
+#drive-pad {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, 54px);
+  grid-template-rows: repeat(2, 54px);
+  gap: 8px;
+  z-index: 6;
+}
+
+#drive-pad[hidden] {
+  display: none;
+}
+
+#drive-pad button {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 16, 24, 0.72);
+  color: #eaf1f8;
+  font-size: 17px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#drive-pad button.active {
+  background: rgba(53, 211, 164, 0.85);
+  color: #06231c;
+}
+
+#drive-pad [data-drive="up"] {
+  grid-column: 2;
+  grid-row: 1;
+}
+#drive-pad [data-drive="left"] {
+  grid-column: 1;
+  grid-row: 2;
+}
+#drive-pad [data-drive="down"] {
+  grid-column: 2;
+  grid-row: 2;
+}
+#drive-pad [data-drive="right"] {
+  grid-column: 3;
+  grid-row: 2;
+}

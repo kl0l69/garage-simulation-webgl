@@ -16,6 +16,11 @@ export class Hud {
       capacityText: byId('capacity-text'),
       time: byId('stat-time'),
       fps: byId('stat-fps'),
+      parks: byId('stat-parks'),
+      parkBanner: byId('park-banner'),
+      parkDetail: byId('park-detail'),
+      driveHint: byId('drive-hint'),
+      drivePad: byId('drive-pad'),
     };
 
     this.buttons = {
@@ -24,6 +29,8 @@ export class Hud {
       spawn: byId('button-spawn'),
       orbit: byId('button-orbit'),
       shadows: byId('button-shadows'),
+      drive: byId('button-drive'),
+      camera: byId('button-camera'),
     };
 
     this.viewButtons = [...document.querySelectorAll('#view-buttons button')];
@@ -40,6 +47,55 @@ export class Hud {
     this.buttons.spawn.addEventListener('click', () => callbacks.onSpawn?.());
     this.buttons.orbit.addEventListener('click', () => callbacks.onOrbit?.());
     this.buttons.shadows.addEventListener('click', () => callbacks.onShadows?.());
+
+    this.buttons.drive.addEventListener('click', () => callbacks.onDrive?.());
+    this.buttons.camera.addEventListener('click', () => callbacks.onCamera?.());
+
+    // Touch pad for driving: press and hold, released on pointerup.
+    [...document.querySelectorAll('#drive-pad button')].forEach((button) => {
+      const direction = button.dataset.drive;
+      const press = (event) => {
+        event.preventDefault();
+        button.classList.add('active');
+        callbacks.onDrivePad?.(direction, true);
+      };
+      const release = () => {
+        button.classList.remove('active');
+        callbacks.onDrivePad?.(direction, false);
+      };
+      button.addEventListener('pointerdown', press);
+      button.addEventListener('pointerup', release);
+      button.addEventListener('pointercancel', release);
+      button.addEventListener('pointerleave', release);
+    });
+  }
+
+  setDriving(on) {
+    this.buttons.drive.classList.toggle('active', on);
+    this.buttons.drive.textContent = on ? 'Stop driving' : 'Drive';
+    this.buttons.camera.hidden = !on;
+    this.nodes.driveHint.hidden = !on;
+    this.nodes.drivePad.hidden = !on;
+    if (!on) this.nodes.parkBanner.hidden = true;
+  }
+
+  setChaseCamera(on) {
+    this.buttons.camera.textContent = on ? 'Chase cam' : 'Free cam';
+    this.buttons.camera.classList.toggle('active', on);
+  }
+
+  setParks(count) {
+    this.nodes.parks.textContent = String(count);
+  }
+
+  showParked(bay, parks) {
+    const tail = parks === 1 ? 'أول ركنة' : parks + ' ركنات';
+    this.nodes.parkDetail.textContent = 'مكان رقم ' + bay + ' · ' + tail;
+    this.nodes.parkBanner.hidden = false;
+    clearTimeout(this.parkTimer);
+    this.parkTimer = setTimeout(() => {
+      this.nodes.parkBanner.hidden = true;
+    }, 4500);
   }
 
   setStats(stats, simTime) {

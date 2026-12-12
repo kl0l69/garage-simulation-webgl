@@ -40,6 +40,10 @@
         <span class="stat-label">Left today</span>
         <span class="stat-value" id="stat-exited">--</span>
       </div>
+      <div class="stat">
+        <span class="stat-label">My parks</span>
+        <span class="stat-value" id="stat-parks">0</span>
+      </div>
 
       <div class="capacity">
         <div class="capacity-track"><span class="capacity-fill" id="capacity-fill"></span></div>
@@ -67,9 +71,26 @@
         <button type="button" id="button-shadows" class="active">Shadows</button>
         <span class="fps" id="stat-fps">-- fps</span>
       </div>
+      <div class="button-row">
+        <button type="button" id="button-drive">Drive</button>
+        <button type="button" id="button-camera" hidden>Chase cam</button>
+        <span class="hint-inline" id="drive-hint" hidden>W/S drive · A/D steer · C camera · E exit</span>
+      </div>
     </section>
 
+    <div id="park-banner" hidden>
+      <strong id="park-title">تم الركن</strong>
+      <span id="park-detail"></span>
+    </div>
+
     <footer class="hint">Drag to orbit the camera · Scroll to zoom</footer>
+
+    <nav id="drive-pad" hidden aria-label="Driving controls">
+      <button type="button" data-drive="up" aria-label="accelerate">&#9650;</button>
+      <button type="button" data-drive="left" aria-label="steer left">&#9664;</button>
+      <button type="button" data-drive="down" aria-label="brake and reverse">&#9660;</button>
+      <button type="button" data-drive="right" aria-label="steer right">&#9654;</button>
+    </nav>
   </div>
 
   <div id="loading">Building the garage…</div>
