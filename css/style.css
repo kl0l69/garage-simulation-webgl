@@ -344,3 +344,12 @@ body.demo .hud { display: none; }
   grid-column: 3;
   grid-row: 2;
 }
+
+/* On a narrow screen the brand card sits directly under the top edge, so the
+   banner drops below it instead of covering the title. */
+@media (max-width: 640px) {
+  #park-banner {
+    top: 82px;
+    max-width: calc(100vw - 36px);
+  }
+}
